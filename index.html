@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aryan Shah — The Wreck</title>
+  <meta name="description" content="Aryan Shah: computer engineering student building intelligent systems. Dive to the wreck and explore the projects inside." />
+  <meta name="theme-color" content="#02060d" />
+  <meta name="color-scheme" content="dark" />
+  <!-- Critical styles: paint the dark loader on the very first frame, before the JS-loaded stylesheet arrives. -->
+  <style>
+    html, body { margin: 0; background: #02060d; color: #e9f4f7; }
+    html:not(.booted) body > :not(#loader) { visibility: hidden; }
+    #loader { position: fixed; inset: 0; z-index: 60; background: #02060d; display: grid; place-items: center; }
+    #loader .loader-inner { display: grid; gap: 14px; width: min(260px, 60vw); color: rgba(233, 244, 247, .58); font: 11px/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    #loader .loader-bar { height: 1px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+    #loader .loader-bar i { display: block; height: 100%; background: #e9f4f7; transform: scaleX(0); transform-origin: left; }
+  </style>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div id="loader">
+    <div class="loader-inner">
+      <span class="mono">// pressurising</span>
+      <div class="loader-bar"><i></i></div>
+      <span class="mono loader-pct">000</span>
+    </div>
+  </div>
+
+  <header class="nav">
+    <a class="mark" href="#" data-go="hero" aria-label="Back to surface">AS<sup>/</sup></a>
+    <nav class="links-nav mono" aria-label="Sections">
+      <a href="#" data-go="about">About</a>
+      <a href="#" data-go="wreck">The Wreck</a>
+      <a href="#" data-go="thermal">Work</a>
+      <a href="#" data-go="contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <div class="pearls mono" title="Find the 5 pearls hidden on the dive" aria-label="Pearls found: 0 of 5"><i></i><i></i><i></i><i></i><i></i></div>
+      <button id="sound" class="mono pill" aria-pressed="false">Sound off</button>
+    </div>
+  </header>
+
+  <aside class="rail" aria-label="Depth">
+    <div class="rail-depth mono"><b id="depth-val">0</b><small>m</small></div>
+    <div class="rail-track"><i class="rail-fill"></i><ol class="rail-stops"></ol></div>
+  </aside>
+
+  <div id="cursor" aria-hidden="true"><i></i><span class="cursor-label mono"></span></div>
+  <p id="hint" class="mono" aria-live="polite"></p>
+  <div id="pearl-toast" class="secret pearl-toast" role="status">
+    <p class="mono kicker"></p>
+    <p class="pearl-msg"></p>
+    <div class="reward-actions" hidden>
+      <button class="mono reward-btn" data-light="pearl">Equip pearl lantern</button>
+      <button class="mono reward-btn ghost" data-copy>Copy my email</button>
+    </div>
+  </div>
+  <div id="secret" class="secret" role="status">
+    <p class="mono kicker">Secret found · 1 / 1</p>
+    <p>You found the angler. Most visitors swim right past it. Reward: its lure light.</p>
+    <div class="reward-actions">
+      <button class="mono reward-btn" data-light="lure">Equip lure light</button>
+      <button class="mono reward-btn ghost" data-copy>Copy my email</button>
+    </div>
+  </div>
+  <div id="track"></div>
+
+  <section class="card hero" data-shot="hero">
+    <h1><span class="line"><span>Aryan</span></span><span class="line"><span><em>Shah</em></span></span></h1>
+    <p class="lede">I build intelligent systems: detection models, physics simulations, retrieval copilots, and the interfaces that make them feel alive.</p>
+    <p class="mono dive">Scroll to dive <span class="arrow">↓</span> &nbsp;·&nbsp; 5 pearls are hidden below</p>
+  </section>
+
+  <section class="card panel right" data-shot="about">
+    <p class="mono kicker">// 15m — midwater</p>
+    <h2>Hi, I'm Aryan.</h2>
+    <p>B.Tech Computer Engineering at SPIT with a minor in Management at SPJIMR. I like problems where models meet the physical world, and I like making the result something people want to touch.</p>
+    <div class="stats edu">
+      <div><b data-count="9.62" data-dec="2">0</b><span class="mono">CGPA</span><small>B.Tech Computer Engineering · SPIT · 2024 – present</small></div>
+      <div><b data-count="9" data-dec="0">0</b><span class="mono">Grade</span><small>Minor in Management · SPJIMR · 2026 – present</small></div>
+      <div><b data-count="87.83" data-dec="2" data-suffix="%">0</b><span class="mono">Class XII</span><small>Prakash College of Commerce &amp; Science · 2024</small></div>
+      <div><b data-count="97" data-dec="0" data-suffix="%">0</b><span class="mono">Class X</span><small>Lilavatibai Podar High School · 2022</small></div>
+    </div>
+    <p class="mono tip">Touch a jellyfish · click open water to ping</p>
+  </section>
+
+  <section class="card title" data-shot="wreck">
+    <p class="mono kicker">// 38m — wreck site</p>
+    <h2>The wreck of the <em>Meridian</em></h2>
+    <p class="lede">Every room holds something I built. Your cursor is the lantern.</p>
+  </section>
+
+  <section class="card panel left" data-shot="thermal">
+    <p class="mono kicker">01 · Boiler room</p>
+    <h3>ThermalCraft</h3>
+    <p>A physics simulation platform running real ANSYS finite-element solves across <b>108 auto-ranked designs</b>, with a live Three.js heat-flow view, weather integration and AI-written result summaries.</p>
+    <ul class="tags mono"><li>React</li><li>FastAPI</li><li>PyMAPDL</li><li>Three.js</li></ul>
+    <div class="readout mono" data-readout="thermal"><span>Energy-balance error</span><b>&lt; 0.1%</b><span>Best efficiency gain</span><b data-live="gain">—</b></div>
+    <p class="mono tip">Click the boiler to fire it up</p>
+  </section>
+
+  <section class="card panel right" data-shot="rag">
+    <p class="mono kicker">02 · Captain's library</p>
+    <h3>Enterprise RAG Copilot</h3>
+    <p>A knowledge assistant that answers with citations. Swapping TF-IDF for dense embeddings lifted top-result relevance from <b>~0.13–0.51 to ~0.70–0.80</b>. Under the hood: RMI, leader election, replication and load balancing.</p>
+    <ul class="tags mono"><li>Java RMI</li><li>Vector DB</li><li>React</li><li>PostgreSQL</li></ul>
+    <div class="readout mono"><span>Query</span><b data-live="query">hover a shelf…</b><span>Top match</span><b data-live="match">—</b></div>
+    <p class="mono tip">Sweep the lantern across the shelves</p>
+  </section>
+
+  <section class="card panel left" data-shot="yolo">
+    <p class="mono kicker">03 · Helm · SP-TBI internship</p>
+    <h3>Detection Console</h3>
+    <p>Trained YOLOv8s and YOLOv11m end to end on <b>44,000 images</b> from a dataset strategy I wrote across 10+ sources, then built the React console that draws live bounding boxes.</p>
+    <ul class="tags mono"><li>YOLOv11</li><li>PyTorch</li><li>Colab GPU</li><li>React</li></ul>
+    <div class="readout mono"><span>YOLOv8s</span><b>82.7% mAP50</b><span>YOLOv11m</span><b>85.1% mAP50</b><span>Sonar contacts</span><b data-live="contacts">0</b></div>
+    <p class="mono tip">Drag the wheel to sweep the sonar</p>
+  </section>
+
+  <section class="card panel right" data-shot="retina">
+    <p class="mono kicker">04 · The porthole</p>
+    <h3>Retinopathy Detection</h3>
+    <p>A transfer-learning CNN that classifies fundus images as DR / No DR. Augmentation, a stratified 70/15/15 split and LR scheduling meant only <b>2 of 150 healthy scans</b> were misclassified.</p>
+    <ul class="tags mono"><li>TensorFlow</li><li>Keras</li><li>OpenCV</li></ul>
+    <div class="readout mono"><span>Test accuracy</span><b>95.67%</b><span>ROC AUC</span><b>0.9873</b><span>Scan</span><b data-live="scan">waiting</b></div>
+    <p class="mono tip">Click the porthole to scan it</p>
+  </section>
+
+  <section class="card panel left contact" data-shot="contact">
+    <p class="mono kicker">05 · The captain's chest</p>
+    <h3>Treasure &amp; <em>contact</em></h3>
+    <ul class="loot">
+      <li><b>1st</b> National Case Study Competition, E-Cell SPIT <span class="mono">500+ entries</span></li>
+      <li><b>2nd RU</b> Marketing Mayhem, BITS Goa <span class="mono">300+</span></li>
+      <li><b>Finalist</b> Mastercard "Code for Change" <span class="mono">3,000+</span></li>
+      <li><b>Finalist</b> Walchand Hackathon 2026 <span class="mono">200+ teams</span></li>
+    </ul>
+    <p class="links mono">
+      <a href="https://github.com/AryanNShah01" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/aryan-n-shah-36793132a" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="mailto:aryannshah2006@gmail.com">Email</a>
+    </p>
+    <p class="mono tip">Open the chest</p>
+  </section>
+</body>
+</html>
