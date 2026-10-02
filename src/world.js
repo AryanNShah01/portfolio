@@ -170,11 +170,13 @@ const fullTri = () => {
 export const SEABED_Y = -38;
 
 export class World {
-  constructor(canvas) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false });
+  constructor(canvas, opts = {}) {
+    // Phones: no MSAA and a lower pixel-ratio ceiling; adaptive quality takes it from there.
+    this.mobile = !!opts.mobile;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.mobile, powerPreference: 'high-performance', stencil: false });
     this.renderer.setClearColor(0x02060d, 1);
-    this.maxDpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.dpr = Math.min(this.maxDpr, 1.5);
+    this.maxDpr = Math.min(window.devicePixelRatio || 1, this.mobile ? 1.5 : 2);
+    this.dpr = Math.min(this.maxDpr, this.mobile ? 1.25 : 1.5);
     this.quality = 1;
 
     this.scene = new THREE.Scene();
@@ -234,7 +236,7 @@ export class World {
     snow.frustumCulled = false; snow.renderOrder = 5;
     this.scene.add(snow);
 
-    this.setQuality(1);
+    this.setQuality(this.mobile ? 0.5 : 1);
     this.resize();
     addEventListener('resize', () => this.resize());
     addEventListener('pointermove', (e) => {

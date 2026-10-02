@@ -43,6 +43,8 @@ body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; }
 .pill { background: rgba(4,16,24,.45); border: 1px solid var(--line); color: var(--ink); padding: 10px 14px; border-radius: 999px; cursor: pointer; transition: background .25s, border-color .25s; }
 .pill:hover, .pill:focus-visible { background: rgba(143,227,240,.12); border-color: rgba(143,227,240,.4); outline: none; }
 .pill[aria-pressed='true'] { color: var(--cyan); border-color: rgba(143,227,240,.5); }
+.snd-ico { display: none; width: 16px; height: 16px; }
+#sound[aria-pressed='false'] .snd-ico .wave { opacity: .25; }
 
 /* ---------- pearl counter ---------- */
 .pearls { display: flex; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(4,16,24,.45); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
@@ -164,11 +166,20 @@ em { font-style: italic; color: var(--cyan); }
   .pearls { padding: 8px; gap: 4px; }
   .pearls i { width: 7px; height: 7px; }
   .nav-right { gap: 6px; }
-  #sound { padding: 8px 10px; }
+  .links-nav a { white-space: nowrap; }
+  #sound { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; }
+  #sound .snd-label { display: none; }
+  #sound .snd-ico { display: block; }
+  .pearls { border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; padding: 4px; }
   .rail { right: 12px; }
   .rail-stops button span { display: none; }
-  .panel, .panel.left, .panel.right { left: 16px; right: 16px; width: auto; top: auto; bottom: 16px; transform: translateY(calc((1 - var(--v, 0)) * 34px)); padding: 20px; max-height: 56vh; overflow: auto; }
-  .panel p { font-size: 16px; }
+  .panel, .panel.left, .panel.right { left: 16px; right: 16px; width: auto; top: auto; bottom: 12px; transform: translateY(calc((1 - var(--v, 0)) * 34px)); padding: 16px 18px; gap: 10px; max-height: 46vh; overflow: auto; border-radius: 16px; }
+  .panel h2, .panel h3 { font-size: 32px; }
+  .panel .tags { display: none; }
+  .stats b { font-size: 30px; }
+  .stats.edu small { font-size: 12px; }
+  .title { top: 20%; }
+  .panel p { font-size: 15px; line-height: 1.32; }
   #hint { bottom: auto; top: 70px; }
 }
 @media (prefers-reduced-motion: reduce) {

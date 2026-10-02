@@ -16,13 +16,15 @@ import { Ambience } from './audio.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = matchMedia('(pointer: fine)').matches;
+const mobile = !finePointer || Math.min(screen.width, screen.height) < 760;
+const lite = (n) => Math.round(n * (mobile ? 0.6 : 1));
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
 // ---------- WebGL ----------
 let world;
 try {
-  world = new World($('#gl'));
+  world = new World($('#gl'), { mobile });
 } catch (e) {
   document.body.innerHTML = '<p style="padding:40px;font:18px Georgia">This dive needs WebGL. Try a recent Chrome, Edge, Safari or Firefox.</p>';
   throw e;
@@ -32,13 +34,13 @@ const W = (x, y, z) => new THREE.Vector3(x, y, z);
 const B = (x, y, z) => wreck.B(x, y, z);
 
 const schools = [
-  new School(world, { count: 170, anchor: W(0, -2.6, -1.5), radius: 5.5, size: 0.34, tint: [0.15, 0.4, 0.55] }),
-  new School(world, { count: 130, anchor: W(-3.4, -17.4, 0.5), radius: 3.4, size: 0.46, tint: [0.25, 0.35, 0.5] }),
-  new School(world, { count: 90, anchor: B(9, 9, 2.5), radius: 3.5, size: 0.5, tint: [0.35, 0.3, 0.25] }),
+  new School(world, { count: lite(170), anchor: W(0, -2.6, -1.5), radius: 5.5, size: 0.34, tint: [0.15, 0.4, 0.55] }),
+  new School(world, { count: lite(130), anchor: W(-3.4, -17.4, 0.5), radius: 3.4, size: 0.46, tint: [0.25, 0.35, 0.5] }),
+  new School(world, { count: lite(90), anchor: B(9, 9, 2.5), radius: 3.5, size: 0.5, tint: [0.35, 0.3, 0.25] }),
 ];
 
 // Jellyfish bloom fills the left of the midwater frame (the card sits on the right).
-const jellies = new Jellies(world, { count: 16, center: W(-6.4, -15.0, 3.0), spread: W(2.6, 2.4, 2.2) });
+const jellies = new Jellies(world, { count: mobile ? 12 : 16, center: W(-6.4, -15.0, 3.0), spread: W(2.6, 2.4, 2.2) });
 
 // Sunlight beams falling onto the wreck (same slant as the overhead sky light).
 const shafts = new Shafts(world, B(0.5, 0, -2.5), new THREE.Vector3(0.35, 1, 0.45).normalize());
@@ -103,40 +105,62 @@ const amb = new Ambience();
 const soundBtn = $('#sound');
 soundBtn.addEventListener('click', async () => {
   const on = await amb.toggle();
-  soundBtn.textContent = on ? 'Sound on' : 'Sound off';
+  soundBtn.querySelector('.snd-label').textContent = on ? 'Sound on' : 'Sound off';
+  soundBtn.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
   soundBtn.setAttribute('aria-pressed', String(on));
 });
 
 // ---------- Cursor + interactions ----------
 const cursor = $('#cursor'), cursorLabel = $('.cursor-label'), hintEl = $('#hint');
 if (finePointer) document.body.classList.add('has-cursor');
+else $$('.panel .tip').forEach((t) => { t.textContent = t.textContent.replace(/^Drag the wheel/, 'Tap the wheel').replace(/Sweep the lantern across/, 'Tap').replace(/Click/g, 'Tap'); });
 const mouse = { x: innerWidth / 2, y: innerHeight / 2 }, cpos = { x: mouse.x, y: mouse.y };
 let hover = null, lastHoverName = null, dragging = false;
+let dragX = 0;
 addEventListener('pointermove', (e) => {
   mouse.x = e.clientX; mouse.y = e.clientY;
-  if (dragging) wreck.spinWheel(e.movementX || 0);
+  if (dragging) { wreck.spinWheel(e.clientX - dragX); dragX = e.clientX; }
 }, { passive: true });
 const uiTarget = (t) => t.closest && t.closest('.panel, .nav, .rail, .secret, a, button');
-addEventListener('pointerdown', (e) => {
-  if (uiTarget(e.target)) return;
-  // Touch has no hover: resolve the target at the tap point first.
-  world.pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  if (e.pointerType !== 'mouse') { world.pointerS.copy(world.pointer); world.ray.setFromCamera(world.pointer, world.camera); hover = pearls.pick() || wreck.pick() || angler.pick(); }
+
+// Act on whatever is under (x, y): a prop, the angler, a pearl, a jelly, or open water (sonar ping).
+function activate(x, y, touch) {
+  world.pointer.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+  if (touch) {
+    // no hover on touch: aim the lantern at the tap and resolve the target right there
+    world.pointerS.copy(world.pointer);
+    world.ray.setFromCamera(world.pointer, world.camera);
+    hover = pearls.pick() || wreck.pick() || angler.pick();
+    jellies.hover = hover ? -1 : jellies.pick();
+  }
   if (hover && hover.name === 'pearl') { pearls.collect(hover.item); return; }
   if (hover && hover.name === 'angler') { angler.trigger(); revealSecret(); return; }
   if (hover) {
-    if (hover.name === 'wheel') { dragging = true; cursor.classList.add('drag'); }
-    const r = wreck.click(hover.name);
-    onAction(hover.name, r);
+    if (hover.name === 'wheel' && !touch) { dragging = true; dragX = x; cursor.classList.add('drag'); }
+    onAction(hover.name, wreck.click(hover.name));
     return;
   }
-  if (e.pointerType !== 'mouse') jellies.hover = jellies.pick();
   if (jellies.hover >= 0) { jellies.burst(jellies.hover); amb.jelly(); return; }
-  const p = world.ray.ray.at(8, new THREE.Vector3());
-  world.firePing(world.pointerS, p);
+  world.firePing(world.pointerS, world.ray.ray.at(8, new THREE.Vector3()));
   amb.ping();
+}
+
+// Mouse acts on press. Touch acts only on a real tap (short, nearly still), so swiping to scroll
+// never fires pings or opens things by accident.
+let press = null;
+addEventListener('pointerdown', (e) => {
+  if (uiTarget(e.target)) return;
+  if (e.pointerType === 'mouse') { activate(e.clientX, e.clientY, false); return; }
+  press = { x: e.clientX, y: e.clientY, t: performance.now() };
 });
-addEventListener('pointerup', () => { dragging = false; cursor.classList.remove('drag'); });
+addEventListener('pointerup', (e) => {
+  dragging = false; cursor.classList.remove('drag');
+  if (!press || e.pointerType === 'mouse') return;
+  const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y), dt = performance.now() - press.t;
+  press = null;
+  if (moved < 12 && dt < 450 && !uiTarget(e.target)) activate(e.clientX, e.clientY, true);
+});
+addEventListener('pointercancel', () => { press = null; dragging = false; });
 
 const labels = {
   boiler: () => (wreck.heatTarget > 0.5 ? 'Bank the fire' : 'Fire up the boiler'),
@@ -295,6 +319,8 @@ function tick(now) {
   camLook.copy(pose.look)
     .addScaledVector(tmpR, world.pointerS.x * free * lookDist * 0.16)
     .addScaledVector(tmpU, world.pointerS.y * free * lookDist * 0.1);
+  // Portrait phones: the card is a bottom sheet, so tilt down to lift the subject into the top half.
+  if (innerWidth < innerHeight && started) camLook.addScaledVector(tmpU, -lookDist * 0.22 * pose.freedom);
   const t = world.time;
   camPos.copy(pose.pos).addScaledVector(tmpU, Math.sin(t * 0.6) * 0.06).addScaledVector(tmpR, Math.sin(t * 0.43) * 0.05);
   world.camera.position.copy(camPos);
@@ -354,7 +380,7 @@ function tick(now) {
     $$('.rail-stops li').forEach((li) => li.classList.toggle('on', +li.dataset.i === active && best > 0.5));
     $$('.links-nav a').forEach((a) => a.classList.toggle('active', shots[active] && (a.dataset.go === shots[active].id || (a.dataset.go === 'thermal' && ['thermal', 'rag', 'yolo', 'retina'].includes(shots[active].id)))));
     const tip = cards[shots[active]?.id]?.querySelector('.tip');
-    hintEl.textContent = best > 0.6 && tip && !finePointer ? tip.textContent : '';
+    hintEl.textContent = best > 0.6 && tip && !finePointer ? tip.textContent.replace(/^Drag the wheel/, 'Tap the wheel').replace(/Click/g, 'Tap').replace(/Sweep the lantern across/, 'Tap') : '';
   }
   railFill.style.transform = `scaleY(${Math.min(1, y / director.total)})`;
   depthEl.textContent = Math.round(Math.max(0, -world.camera.position.y));
@@ -369,7 +395,13 @@ function countUp() {
 
 // ---------- Boot ----------
 layout();
-addEventListener('resize', layout);
+let lastW = innerWidth, lastH = innerHeight;
+addEventListener('resize', () => {
+  const big = innerWidth !== lastW || Math.abs(innerHeight - lastH) > 160;
+  if (!big) return;
+  lastW = innerWidth; lastH = innerHeight;
+  layout();
+});
 requestAnimationFrame(frame);
 
 const bar = $('.loader-bar i'), pct = $('.loader-pct');
@@ -387,7 +419,7 @@ Promise.all([
 });
 
 // Debug hook (?debug): jump to a shot and render synchronously, for automated checks.
-if (new URLSearchParams(location.search).has('debug')) {
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('debug')) {
   gsap.globalTimeline.timeScale(25);
   window.__dbg = {
     shot(id, frac = 0.5, steps = 30) {
