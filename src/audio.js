@@ -15,19 +15,21 @@ export class Ambience {
     let last = 0;
     for (let i = 0; i < len; i++) {
       last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
-      d[i] = last * 3.5;
+      d[i] = last * 1.5;   // quiet bed; interaction cues sit on top
     }
     this.noiseBuf = buf;
     const noise = ctx.createBufferSource();
     noise.buffer = buf; noise.loop = true;
     this.filter = ctx.createBiquadFilter();
-    this.filter.type = 'lowpass'; this.filter.frequency.value = 900;
-    noise.connect(this.filter).connect(this.master);
+    this.filter.type = 'lowpass'; this.filter.frequency.value = 520; this.filter.Q.value = 0.4;
+    // second gentle low-pass removes the remaining hiss so it reads as distant water, not static
+    const soft = ctx.createBiquadFilter(); soft.type = 'lowpass'; soft.frequency.value = 700; soft.Q.value = 0.3;
+    noise.connect(this.filter).connect(soft).connect(this.master);
     noise.start();
 
     const osc = ctx.createOscillator();
     osc.type = 'sine'; osc.frequency.value = 48;
-    const og = ctx.createGain(); og.gain.value = 0.12;
+    const og = ctx.createGain(); og.gain.value = 0.08;
     const lfo = ctx.createOscillator(); lfo.frequency.value = 0.08;
     const lg = ctx.createGain(); lg.gain.value = 0.06;
     lfo.connect(lg).connect(og.gain);
@@ -106,6 +108,6 @@ export class Ambience {
 
   update(depth) {
     if (!this.ctx) return;
-    this.filter.frequency.setTargetAtTime(Math.max(160, 1400 - depth * 1150), this.ctx.currentTime, 0.3);
+    this.filter.frequency.setTargetAtTime(Math.max(140, 560 - depth * 380), this.ctx.currentTime, 0.3);
   }
 }
