@@ -41,6 +41,63 @@ export class Ambience {
     const fb = ctx.createGain(); fb.gain.value = 0.38;
     this.delay.connect(fb).connect(this.delay);
     this.delay.connect(this.master);
+
+    this._initMusic();
+  }
+
+  // ---- Music: generative soft piano that follows the dive -------------------------------------
+  // Pentatonic notes with long gaps and a stereo reverb. Near the surface it is brighter and more
+  // melodic; deeper it slows, drops in register, gets more reverb, and a faint drone joins at the wreck.
+  _initMusic() {
+    const ctx = this.ctx;
+    const len = ctx.sampleRate * 4, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    this.mDry = ctx.createGain(); this.mWet = ctx.createGain();
+    this.mDry.connect(this.master); this.mWet.connect(conv).connect(this.master);
+    this.drone = ctx.createOscillator(); this.droneGain = ctx.createGain();
+    this.drone.type = 'sine'; this.drone.frequency.value = 55; this.droneGain.gain.value = 0;
+    this.drone.connect(this.droneGain).connect(this.mDry); this.drone.start();
+    this.depthK = 0; this.nextNote = ctx.currentTime + 1.5; this.degree = 2;
+    this.musicTimer = setInterval(() => this._schedule(), 250);
+  }
+
+  _pianoNote(freq, t, vel, bright) {
+    const ctx = this.ctx, out = ctx.createGain();
+    out.connect(this.mDry); out.connect(this.mWet);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800 * bright + freq * 1.5; lp.connect(out);
+    const dur = 2.2 + 1.8 * (1 - Math.min(freq / 1200, 1));
+    [[1, 1, 'sine'], [2, 0.35, 'triangle'], [3, 0.12, 'sine'], [4.02, 0.05, 'sine']].forEach(([m, a, type], i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq * m; o.detune.value = (Math.random() - 0.5) * 6;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vel * a, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(vel * a * 0.35, t + 0.25 + i * 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (1 + i * 0.6));
+      o.connect(g).connect(lp); o.start(t); o.stop(t + dur + 0.1);
+    });
+  }
+
+  _schedule() {
+    if (!this.on) return;
+    const ctx = this.ctx, now = ctx.currentTime;
+    if (this.nextNote < now - 0.5) this.nextNote = now + 0.3;   // tab was asleep: don't burst-play the backlog
+    const k = this.depthK;
+    const midi = (n) => 440 * Math.pow(2, (n - 69) / 12), PENTA = [0, 2, 4, 7, 9];
+    const base = 72 - Math.round(k * 14), gapMin = 1.0 + k * 1.6, gapMax = 3.2 + k * 3.5;
+    const bright = 1.15 - k * 0.8, vel = (0.42 - k * 0.12) * 0.75, phrase = 0.35 - k * 0.25;
+    this.mWet.gain.setTargetAtTime(0.45 + k * 0.4, now, 0.8);
+    this.mDry.gain.setTargetAtTime(1 - (0.45 + k * 0.4) * 0.4, now, 0.8);
+    this.droneGain.gain.setTargetAtTime(k > 0.75 ? (k - 0.75) * 0.2 : 0, now, 2);
+    while (this.nextNote < now + 1.5) {
+      const t = this.nextNote;
+      this.degree = Math.max(0, Math.min(9, this.degree + [-2, -1, -1, 0, 1, 1, 2, 3][Math.floor(Math.random() * 8)]));
+      const deg = this.degree, n = base + 12 * (Math.floor(deg / 5) - 1) + PENTA[deg % 5];
+      this._pianoNote(midi(n), t, vel * (0.75 + Math.random() * 0.4), bright);
+      if (Math.random() < phrase) this._pianoNote(midi(n + PENTA[(deg + 2) % 5] - PENTA[deg % 5] + (deg % 5 > 2 ? 12 : 0)), t + 0.32, vel * 0.7, bright);
+      if (Math.random() < 0.12) this._pianoNote(midi(base - 12 + PENTA[Math.floor(Math.random() * 3)]), t, vel * 0.55, bright * 0.7);
+      this.nextNote += gapMin + Math.random() * (gapMax - gapMin);
+    }
   }
 
   async toggle() {
@@ -108,6 +165,7 @@ export class Ambience {
 
   update(depth) {
     if (!this.ctx) return;
+    this.depthK = depth;
     this.filter.frequency.setTargetAtTime(Math.max(140, 560 - depth * 380), this.ctx.currentTime, 0.3);
   }
 }
