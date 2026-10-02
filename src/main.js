@@ -197,7 +197,7 @@ function revealSecret() {
   amb.angler();
   if (angler.found) return;
   angler.found = true;
-  showToast(secretEl, 14000);
+  showToast(secretEl, 5500);
 }
 
 // Toasts stay up while hovered, then fade.
@@ -260,7 +260,7 @@ pearls.onCollect = (it, n, total) => {
   pearlToast.querySelector('.reward-actions').hidden = !done;
   if (done) pearlToast.querySelector('.pearl-msg').textContent += ' Reward: the pearl lantern.';
   secretEl.classList.remove('show');
-  showToast(pearlToast, done ? 16000 : 3800);
+  showToast(pearlToast, done ? 5500 : 3800);
   if (done) {
     // the ocean celebrates: every jelly flares and a sonar ring rolls out
     jellies.pos.forEach((_, i) => setTimeout(() => jellies.burst(i), i * 60));
