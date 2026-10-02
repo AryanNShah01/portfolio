@@ -7,6 +7,26 @@
   <meta name="description" content="Aryan Shah: computer engineering student building intelligent systems. Dive to the wreck and explore the projects inside." />
   <meta name="theme-color" content="#02060d" />
   <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="canonical" href="https://aryan-portfolio-rouge-theta.vercel.app/" />
+  <!-- Link previews (LinkedIn, WhatsApp, X, Slack…) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aryan-portfolio-rouge-theta.vercel.app/" />
+  <meta property="og:title" content="Aryan Shah: dive to the wreck" />
+  <meta property="og:description" content="An interactive portfolio. Swim down to a sunken ship where every room holds a project: physics sims, RAG, detection models and more." />
+  <meta property="og:image" content="https://aryan-portfolio-rouge-theta.vercel.app/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A sunken ship lit by beams of light, with the name Aryan Shah" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Aryan Shah: dive to the wreck" />
+  <meta name="twitter:description" content="An interactive portfolio. Every room in the wreck holds a project." />
+  <meta name="twitter:image" content="https://aryan-portfolio-rouge-theta.vercel.app/og.jpg" />
+  <!-- Start the heavy downloads immediately, in parallel with the JS -->
+  <link rel="preload" href="/models/wreck.glb" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" crossorigin="anonymous" />
   <!-- Critical styles: paint the dark loader on the very first frame, before the JS-loaded stylesheet arrives. -->
   <style>
     html, body { margin: 0; background: #02060d; color: #e9f4f7; }

@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Dev-only: POST /__shot?name=x with a JPEG data URL body saves it to .shots/x.jpg (for automated visual checks).
+// Dev-only: POST /__shot?name=x with a JPEG/PNG data URL body saves it to .shots/x.jpg|png (for automated visual checks).
 const shotSaver = {
   name: 'shot-saver',
   apply: 'serve',
@@ -14,7 +14,8 @@ const shotSaver = {
       req.on('end', () => {
         const dir = path.resolve('.shots');
         fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, `${name}.jpg`), Buffer.from(body.split(',')[1] || '', 'base64'));
+        const ext = body.startsWith('data:image/png') ? 'png' : 'jpg';
+        fs.writeFileSync(path.join(dir, `${name}.${ext}`), Buffer.from(body.split(',')[1] || '', 'base64'));
         res.end('ok');
       });
     });
@@ -34,5 +35,17 @@ export default defineConfig({
       'lenis',
     ],
   },
-  build: { target: 'es2020', chunkSizeWarningLimit: 900 },
+  build: {
+    target: 'es2020',
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        // Three.js (the bulk of the JS) gets its own long-cached chunk; site code changes don't bust it.
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three';
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/lenis')) return 'motion';
+        },
+      },
+    },
+  },
 });
