@@ -163,6 +163,8 @@ em { font-style: italic; color: var(--cyan); }
   color: var(--cyan); box-shadow: inset 0 0 0 1px rgba(143,227,240,.5); transition: background .3s, transform .2s; }
 .surface-btn:hover, .surface-btn:focus-visible { background: rgba(143,227,240,.12); transform: translateY(-1px); outline: none; }
 .contact.opened .surface-btn { background: var(--cyan); color: var(--abyss); }
+body.rising .card, body.rising #hint { opacity: 0 !important; pointer-events: none !important; transition: opacity .5s; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 @media (max-width: 760px) {
   .nav { grid-template-columns: auto 1fr auto; gap: 10px; padding: 14px 16px; }

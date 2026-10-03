@@ -89,10 +89,35 @@ function buildRail() {
   });
 }
 function go(id) { lenis.scrollTo(director.anchor(id), { duration: reduced ? 0 : 2.4, easing: (t) => 1 - Math.pow(1 - t, 3) }); }
-// Slow, eased swim back up through the whole dive to the opening screen.
+// Back to the surface: a direct rise straight up from wherever you are to the opening shot,
+// watching the wreck fall away below (not a replay of the scroll path).
+const rise = { active: false, t: 0, dur: 6.5, from: new THREE.Vector3(), fromLook: new THREE.Vector3() };
 $('#surface').addEventListener('click', () => {
-  lenis.scrollTo(0, { duration: reduced ? 0 : 6, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+  if (rise.active) return;
+  rise.active = true; rise.t = 0;
+  rise.from.copy(world.camera.position); rise.fromLook.copy(camLook);
+  lenis.stop();
+  document.body.classList.add('rising');
 });
+function riseStep(dt) {
+  rise.t = Math.min(1, rise.t + (reduced ? dt * 3 : dt) / rise.dur);
+  const k = rise.t, up = k * k * (3 - 2 * k), side = k * k * k * (k * (k * 6 - 15) + 10);
+  const hero = shots[0];
+  camPos.set(
+    THREE.MathUtils.lerp(rise.from.x, hero.pos.x, side),
+    THREE.MathUtils.lerp(rise.from.y, hero.pos.y, up),
+    THREE.MathUtils.lerp(rise.from.z, hero.pos.z, side));
+  // first look down at the wreck dropping away, then level out onto the opening view
+  const down = tmpF.copy(wreck.B(2, 0, -1));
+  camLook.lerpVectors(rise.fromLook, down, THREE.MathUtils.smoothstep(k, 0, 0.18));
+  camLook.lerp(hero.look, THREE.MathUtils.smoothstep(k, 0.55, 0.95));
+  if (k >= 1) {
+    rise.active = false;
+    lenis.start();
+    lenis.scrollTo(0, { immediate: true, force: true });
+    document.body.classList.remove('rising');
+  }
+}
 $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.go); }));
 addEventListener('keydown', (e) => {
   if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return;
@@ -327,6 +352,7 @@ function tick(now) {
   if (innerWidth < innerHeight && started) camLook.addScaledVector(tmpU, -lookDist * 0.22 * pose.freedom);
   const t = world.time;
   camPos.copy(pose.pos).addScaledVector(tmpU, Math.sin(t * 0.6) * 0.06).addScaledVector(tmpR, Math.sin(t * 0.43) * 0.05);
+  if (rise.active) riseStep(dt);
   world.camera.position.copy(camPos);
   world.camera.lookAt(camLook);
   const fov = innerWidth < innerHeight ? pose.fov + 14 : pose.fov;
@@ -335,7 +361,8 @@ function tick(now) {
   // Hover pick (after camera moved)
   world.camera.updateMatrixWorld();
   world.ray.setFromCamera(world.pointerS, world.camera);
-  if (finePointer || dragging) hover = dragging ? { name: 'wheel', point: new THREE.Vector3() } : (pearls.pick() || wreck.pick() || angler.pick());
+  if (rise.active) hover = null;
+  else if (finePointer || dragging) hover = dragging ? { name: 'wheel', point: new THREE.Vector3() } : (pearls.pick() || wreck.pick() || angler.pick());
   jellies.update(reduced ? dt * 0.4 : dt);
   shafts.update();
   whale.update(dt);
