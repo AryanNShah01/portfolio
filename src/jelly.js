@@ -126,7 +126,7 @@ export class Jellies {
       const along = this._t.clone().sub(ray.origin).dot(ray.direction);
       if (along < 0 || along > 30) continue;
       const d = ray.distanceToPoint(p);
-      if (d < this.size[i] * 1.6 && along < bd) { bd = along; best = i; }
+      if (d < this.size[i] * (this.world.mobile ? 2.4 : 1.6) && along < bd) { bd = along; best = i; }
     }
     return best;
   }

@@ -214,7 +214,8 @@ export class Angler {
     this.group.add(this.body);
     this.group.scale.setScalar(0.95);
     // Hide in the starboard corner of the hold beside the porthole, facing the diver.
-    this.home = wreck.B(7.85, 2.3, -0.7);
+    // On portrait phones the room is seen through a narrow slice, so it lurks closer to the porthole there.
+    this.home = world.mobile && innerWidth < innerHeight ? wreck.B(7.95, 1.45, -0.15) : wreck.B(7.85, 2.3, -0.7);
     this.group.position.copy(this.home);
     this.group.lookAt(wreck.B(5.5, 1.4, -0.9));
     this.group.rotateY(-Math.PI / 2 + 0.75); // lookAt points +Z at the target; the model faces +X; turn to a 3/4 profile

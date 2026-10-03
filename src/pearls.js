@@ -134,14 +134,14 @@ export class Pearls {
   get count() { return this.found.size; }
 
   pick() {
-    const ray = this.world.ray.ray;
+    const ray = this.world.ray.ray, touch = this.world.mobile ? 2.4 : 1;
     let best = null, bd = Infinity;
     for (const it of this.items) {
       if (it.taken || !it.group.visible) continue;
       const p = it.group.position;
       const along = this._v.copy(p).sub(ray.origin).dot(ray.direction);
       if (along < 0.2 || along > 32) continue;
-      const tol = 0.14 + along * 0.014;           // a little forgiving at range
+      const tol = (0.14 + along * 0.014) * touch;   // forgiving at range, and much more so for fingers
       if (ray.distanceToPoint(p) < tol && along < bd) { bd = along; best = it; }
     }
     return best ? { name: 'pearl', point: best.group.position.clone(), item: best } : null;

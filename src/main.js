@@ -62,6 +62,26 @@ const shots = [
   { id: 'retina', label: 'Porthole', pos: B(5.5, 1.4, -0.7), look: B(8.5, 0.6, -1.0), hold: 1.1, travel: 0.8, fov: 60 },
   { id: 'contact', label: 'The chest', pos: B(8.1, 0.95, -0.55), look: B(6.6, -1.6, -2.2), hold: 1.5, fov: 60 },
 ];
+// Portrait phones see a much narrower slice of each scene (and the card covers the lower half),
+// so these rooms get their own framing there. Desktop/landscape always uses the shots above.
+const portraitFraming = {
+  about: { pos: W(-0.5, -14.6, 13.5), look: W(-5.2, -15.4, 2.2) },
+  wreck: { pos: B(23, 28, 13), look: B(0, 0, 1.0) },
+  thermal: { pos: B(2.4, 3.4, -0.1), look: B(1.9, -0.2, -2.75) },
+  yolo: { pos: B(-11.4, 4.8, 2.5), look: B(-13.3, 0.25, 0.9) },
+  retina: { pos: B(4.6, 1.6, 0.6), look: B(8.3, 0.95, -1.0) },
+  contact: { look: B(7.0, -1.2, -3.0) },
+};
+shots.forEach((s) => { s.base = { pos: s.pos, look: s.look }; });
+function applyFraming() {
+  const portrait = innerWidth < innerHeight;
+  shots.forEach((s) => {
+    const m = portrait && portraitFraming[s.id];
+    s.pos = (m && m.pos) || s.base.pos;
+    s.look = (m && m.look) || s.base.look;
+  });
+}
+applyFraming();
 const director = new Director(shots);
 const cards = Object.fromEntries($$('.card').map((el) => [el.dataset.shot, el]));
 
@@ -69,6 +89,7 @@ const cards = Object.fromEntries($$('.card').map((el) => [el.dataset.shot, el]))
 const lenis = new Lenis({ duration: reduced ? 0 : 1.4, smoothWheel: !reduced, wheelMultiplier: 0.9 });
 const track = $('#track');
 function layout() {
+  applyFraming();
   director.layout(innerHeight);
   track.style.height = `${director.total + innerHeight}px`;
   buildRail();
