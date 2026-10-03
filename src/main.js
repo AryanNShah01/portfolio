@@ -91,7 +91,7 @@ function buildRail() {
 function go(id) { lenis.scrollTo(director.anchor(id), { duration: reduced ? 0 : 2.4, easing: (t) => 1 - Math.pow(1 - t, 3) }); }
 // Back to the surface: a direct rise straight up from wherever you are to the opening shot,
 // watching the wreck fall away below (not a replay of the scroll path).
-const rise = { active: false, t: 0, dur: 6.5, from: new THREE.Vector3(), fromLook: new THREE.Vector3() };
+const rise = { active: false, t: 0, dur: 6.5, heroV: 0, settle: 1, from: new THREE.Vector3(), fromLook: new THREE.Vector3(), endPos: new THREE.Vector3(), endLook: new THREE.Vector3() };
 $('#surface').addEventListener('click', () => {
   if (rise.active) return;
   rise.active = true; rise.t = 0;
@@ -111,11 +111,16 @@ function riseStep(dt) {
   const down = tmpF.copy(wreck.B(2, 0, -1));
   camLook.lerpVectors(rise.fromLook, down, THREE.MathUtils.smoothstep(k, 0, 0.18));
   camLook.lerp(hero.look, THREE.MathUtils.smoothstep(k, 0.55, 0.95));
+  // the opening title fades in over the last stretch so arriving at the top is seamless
+  rise.heroV = THREE.MathUtils.smoothstep(k, 0.72, 1);
   if (k >= 1) {
-    rise.active = false;
-    lenis.start();
+    // jump the scroll to the top *before* handing control back, so the director never samples the old position
     lenis.scrollTo(0, { immediate: true, force: true });
-    document.body.classList.remove('rising');
+    window.scrollTo(0, 0);
+    lenis.start();
+    rise.active = false;
+    rise.settle = 0; rise.endPos.copy(camPos); rise.endLook.copy(camLook);
+    rise.justEnded = true;   // un-hide the cards next frame, once the scroll reads the top
   }
 }
 $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.go); }));
@@ -324,6 +329,7 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 const tmpR = new THREE.Vector3(), tmpU = new THREE.Vector3(), tmpF = new THREE.Vector3();
 const depthEl = $('#depth-val'), railFill = $('.rail-fill');
 let dbgY = null;
+let dbgClock = 0;   // debug stepping keeps one continuous clock across calls
 let shownContacts = 0;
 let started = false, last = performance.now(), visible = true, statsDone = false;
 document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
@@ -334,6 +340,7 @@ function frame(now) {
   tick(now);
 }
 function tick(now) {
+  if (rise.justEnded) { rise.justEnded = false; document.body.classList.remove('rising'); }
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = Math.max(last, now);
   lenis.raf(now);
 
@@ -353,6 +360,13 @@ function tick(now) {
   const t = world.time;
   camPos.copy(pose.pos).addScaledVector(tmpU, Math.sin(t * 0.6) * 0.06).addScaledVector(tmpR, Math.sin(t * 0.43) * 0.05);
   if (rise.active) riseStep(dt);
+  else if (rise.settle < 1) {
+    // ease from the rise's final pose into the normal opening view (cursor look-around, gentle drift)
+    rise.settle = Math.min(1, rise.settle + dt / 0.9);
+    const e = rise.settle * rise.settle * (3 - 2 * rise.settle);
+    camPos.lerpVectors(rise.endPos, camPos, e);
+    camLook.lerpVectors(rise.endLook, camLook, e);
+  }
   world.camera.position.copy(camPos);
   world.camera.lookAt(camLook);
   const fov = innerWidth < innerHeight ? pose.fov + 14 : pose.fov;
@@ -410,6 +424,10 @@ function tick(now) {
     if (!statsDone && shots[1].vis > 0.6) { statsDone = true; countUp(); }
     $$('.rail-stops li').forEach((li) => li.classList.toggle('on', +li.dataset.i === active && best > 0.5));
     $$('.links-nav a').forEach((a) => a.classList.toggle('active', shots[active] && (a.dataset.go === shots[active].id || (a.dataset.go === 'thermal' && ['thermal', 'rag', 'yolo', 'retina'].includes(shots[active].id)))));
+    if (rise.active && cards.hero) {
+      cards.hero.style.setProperty('--v', rise.heroV.toFixed(3));
+      cards.hero.classList.toggle('vis', rise.heroV > 0.01);
+    }
     const tip = cards[shots[active]?.id]?.querySelector('.tip');
     hintEl.textContent = best > 0.6 && tip && !finePointer ? tip.textContent.replace(/^Drag the wheel/, 'Tap the wheel').replace(/Click/g, 'Tap').replace(/Sweep the lantern across/, 'Tap') : '';
   }
@@ -428,6 +446,7 @@ function countUp() {
 layout();
 let lastW = innerWidth, lastH = innerHeight;
 addEventListener('resize', () => {
+  if (innerWidth < 50 || innerHeight < 50) return;   // hidden/minimised frames report ~0; never lay out for that
   const big = innerWidth !== lastW || Math.abs(innerHeight - lastH) > 160;
   if (!big) return;
   lastW = innerWidth; lastH = innerHeight;
@@ -456,11 +475,12 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('debug')) {
     shot(id, frac = 0.5, steps = 30) {
       const s = shots.find((x) => x.id === id);
       dbgY = s.y0 + (s.y1 - s.y0) * frac;
-      let t = performance.now();
+      let t = Math.max(performance.now(), dbgClock);
       for (let i = 0; i < steps; i++) tick((t += 16.7));
+      dbgClock = t;
       return { cam: world.camera.position.toArray().map((v) => +v.toFixed(2)), depth: depthEl.textContent };
     },
-    at(px, steps = 30) { dbgY = px; let t = performance.now(); for (let i = 0; i < steps; i++) tick((t += 16.7)); return world.camera.position.toArray(); },
+    at(px, steps = 30) { dbgY = px; let t = Math.max(performance.now(), dbgClock); for (let i = 0; i < steps; i++) tick((t += 16.7)); dbgClock = t; return world.camera.position.toArray(); },
     point(x, y) { world.pointer.set(x, y); world.pointerS.set(x, y); },
     // Render one frame and save the canvas (read back in the same task, so no preserveDrawingBuffer needed).
     snap(name) {
