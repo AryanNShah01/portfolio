@@ -89,6 +89,10 @@ function buildRail() {
   });
 }
 function go(id) { lenis.scrollTo(director.anchor(id), { duration: reduced ? 0 : 2.4, easing: (t) => 1 - Math.pow(1 - t, 3) }); }
+// Slow, eased swim back up through the whole dive to the opening screen.
+$('#surface').addEventListener('click', () => {
+  lenis.scrollTo(0, { duration: reduced ? 0 : 6, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+});
 $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(a.dataset.go); }));
 addEventListener('keydown', (e) => {
   if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp'].includes(e.key)) return;
