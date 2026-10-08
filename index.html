@@ -32,6 +32,8 @@
   <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Load the quick-read pages ahead of time when a link is hovered, so the switch is instant -->
   <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/about","/projects","/contact"]},"eagerness":"moderate"}]}</script>
+  <!-- a page switch whose crossfade the browser skips (e.g. a resize mid-switch) shouldn't log an error -->
+  <script>['pageswap','pagereveal'].forEach(function (n) { addEventListener(n, function (e) { var v = e.viewTransition; if (v) { v.ready.catch(function () {}); v.finished.catch(function () {}); } }); });</script>
   <!-- Critical styles: paint the dark loader on the very first frame, before the JS-loaded stylesheet arrives. -->
   <style>
     html, body { margin: 0; background: #02060d; color: #e9f4f7; }
@@ -98,7 +100,18 @@
   <section class="card hero" data-shot="hero">
     <h1><span class="line"><span>Aryan</span></span><span class="line"><span><em>Shah</em></span></span></h1>
     <p class="lede">I build intelligent systems: detection models, physics simulations, retrieval copilots, and the interfaces that make them feel alive.</p>
-    <p class="mono dive">Scroll to dive <span class="arrow">↓</span> &nbsp;·&nbsp; 5 pearls are hidden below</p>
+    <div class="paths" role="group" aria-label="Choose how to explore">
+      <p class="mono paths-label">Choose how to explore</p>
+      <button class="path primary" type="button" data-go="about">
+        <span class="path-ico" aria-hidden="true"><span class="arrow">↓</span></span>
+        <span class="path-txt"><b>Take the dive</b><small class="mono">Interactive 3D · 5 hidden pearls</small></span>
+      </button>
+      <span class="paths-or" aria-hidden="true">or</span>
+      <a class="path" href="/about">
+        <span class="path-ico" aria-hidden="true">→</span>
+        <span class="path-txt"><b>Quick read</b><small class="mono">About · Projects · Contact</small></span>
+      </a>
+    </div>
   </section>
 
   <section class="card panel right" data-shot="about">

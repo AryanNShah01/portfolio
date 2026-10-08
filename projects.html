@@ -20,6 +20,10 @@
   <!-- Load the quick-read pages ahead of time when a link is hovered, so the switch is instant -->
   <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/about","/projects","/contact"]},"eagerness":"moderate"}]}</script>
   <style>html { background: #02060d; color: #e9f4f7; }</style>
+  <!-- the light rays sway on the wall clock, so they carry on seamlessly from page to page -->
+  <script>document.documentElement.style.setProperty('--sway', -(Date.now() % 28000) + 'ms');</script>
+  <!-- a page switch whose crossfade the browser skips (e.g. a resize mid-switch) shouldn't log an error -->
+  <script>['pageswap','pagereveal'].forEach(function (n) { addEventListener(n, function (e) { var v = e.viewTransition; if (v) { v.ready.catch(function () {}); v.finished.catch(function () {}); } }); });</script>
   <link rel="stylesheet" href="/src/pages/page.css" />
   <script type="module" src="/src/pages/page.js"></script>
 </head>
@@ -27,13 +31,16 @@
   <div class="sea" aria-hidden="true"><div class="rays"></div><canvas id="snow"></canvas><div class="grain"></div></div>
 
   <header class="nav">
-    <a class="mark" href="/" aria-label="Home">AS<sup>/</sup></a>
+    <div class="nav-left">
+      <a class="mark" href="/" aria-label="Aryan Shah, home">AS<sup>/</sup></a>
+      <a class="home-btn mono" href="/"><span class="arr" aria-hidden="true">←</span> Home</a>
+    </div>
     <nav class="links-nav mono" aria-label="Pages">
       <a href="/about">About</a>
       <a href="/projects" aria-current="page">Projects</a>
       <a href="/contact">Contact</a>
     </nav>
-    <a class="dive-btn mono" href="/" aria-label="Take the dive"><span class="lbl">Take the dive</span> <span class="arrow" aria-hidden="true">↓</span></a>
+    <a class="dive-btn mono" href="/#about" aria-label="Take the dive"><span class="lbl">Take the dive</span> <span class="arrow" aria-hidden="true">↓</span></a>
   </header>
 
   <main>

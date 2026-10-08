@@ -517,7 +517,7 @@ function intro() {
   $('#loader').classList.add('done');
   started = true;
   gsap.from('.hero h1 .line > span', { yPercent: 115, duration: 1.5, ease: 'power4.out', stagger: 0.12, delay: 0.15 });
-  gsap.from('.hero .lede, .hero .dive', { y: 20, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.5 });
+  gsap.from('.hero .lede, .hero .paths', { y: 20, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.5 });
   gsap.from('.nav > *, .rail', { opacity: 0, y: -10, duration: 0.9, stagger: 0.08, delay: 0.7 });
   // deep links from the quick-read pages (e.g. /#thermal) swim straight to that room
   const target = location.hash.slice(1);
