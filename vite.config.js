@@ -39,6 +39,13 @@ export default defineConfig({
     target: 'es2020',
     chunkSizeWarningLimit: 900,
     rollupOptions: {
+      // the dive plus three lightweight quick-read pages (no Three.js on those)
+      input: {
+        main: path.resolve('index.html'),
+        about: path.resolve('about.html'),
+        projects: path.resolve('projects.html'),
+        contact: path.resolve('contact.html'),
+      },
       output: {
         // Three.js (the bulk of the JS) gets its own long-cached chunk; site code changes don't bust it.
         manualChunks(id) {

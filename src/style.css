@@ -115,6 +115,13 @@ em { font-style: italic; color: var(--cyan); }
 .dive { color: var(--dim); }
 .dive .arrow { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(5px); } }
+/* quick-read links to the plain pages, for visitors who'd rather skim than dive */
+.hero .quick { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; }
+.hero .quick span { color: var(--dim); margin-right: 4px; }
+.hero .quick a { color: var(--ink); text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(4,16,24,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: border-color .25s, background .25s, color .25s; }
+.hero .quick a:hover, .hero .quick a:focus-visible { border-color: var(--cyan); color: var(--cyan); background: rgba(143,227,240,.1); outline: none; }
+.quick-more { color: var(--cyan); text-decoration: none; justify-self: start; }
+.quick-more:hover, .quick-more:focus-visible { text-decoration: underline; outline: none; }
 
 .title { left: 50%; top: 24%; transform: translate(-50%, calc(-50% + (1 - var(--v, 0)) * 26px)); text-align: center; display: grid; gap: 16px; justify-items: center; width: min(820px, 92vw); pointer-events: none; }
 .title h2 { font-weight: 400; font-size: clamp(48px, 7vw, 108px); line-height: .95; letter-spacing: -.015em; }
@@ -189,6 +196,9 @@ body.rising .card:not(.hero), body.rising #hint { opacity: 0 !important; pointer
   .title { top: 20%; }
   .panel p { font-size: 15px; line-height: 1.32; }
   #hint { bottom: auto; top: 70px; }
+  .hero .quick { gap: 6px; }
+  .hero .quick span { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
+  .hero .quick a { padding: 7px 11px; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dive .arrow, .panel .tip::before { animation: none; }

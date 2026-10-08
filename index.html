@@ -34,6 +34,8 @@
     #loader { position: fixed; inset: 0; z-index: 60; background: #02060d; display: grid; place-items: center; }
     #loader .loader-inner { display: grid; gap: 14px; width: min(260px, 60vw); color: rgba(233, 244, 247, .58); font: 11px/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
     #loader .loader-bar { height: 1px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+    #loader .loader-skip { position: absolute; bottom: 28px; left: 0; right: 0; text-align: center; color: rgba(233, 244, 247, .42); font: 11px/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+    #loader .loader-skip a { color: #8fe3f0; text-decoration: none; }
     #loader .loader-bar i { display: block; height: 100%; background: #e9f4f7; transform: scaleX(0); transform-origin: left; }
   </style>
   <script type="module" src="/src/main.js"></script>
@@ -47,6 +49,7 @@
       <div class="loader-bar"><i></i></div>
       <span class="mono loader-pct">000</span>
     </div>
+    <nav class="loader-skip mono" aria-label="Quick read">In a hurry? <a href="/about">About</a> · <a href="/projects">Projects</a> · <a href="/contact">Contact</a></nav>
   </div>
 
   <header class="nav">
@@ -92,6 +95,12 @@
     <h1><span class="line"><span>Aryan</span></span><span class="line"><span><em>Shah</em></span></span></h1>
     <p class="lede">I build intelligent systems: detection models, physics simulations, retrieval copilots, and the interfaces that make them feel alive.</p>
     <p class="mono dive">Scroll to dive <span class="arrow">↓</span> &nbsp;·&nbsp; 5 pearls are hidden below</p>
+    <nav class="quick mono" aria-label="Quick read">
+      <span>Short on time? Quick read</span>
+      <a href="/about">About &amp; education</a>
+      <a href="/projects">Projects</a>
+      <a href="/contact">Contact</a>
+    </nav>
   </section>
 
   <section class="card panel right" data-shot="about">
@@ -164,6 +173,7 @@
       <a href="mailto:aryannshah2006@gmail.com">Email</a>
     </p>
     <p class="mono tip">Open the chest</p>
+    <a class="mono quick-more" href="/projects">Full project write-ups →</a>
     <button class="surface-btn mono" id="surface" type="button">Back to the surface <span aria-hidden="true">↑</span></button>
   </section>
 </body>

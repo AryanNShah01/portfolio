@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Projects · Aryan Shah's Portfolio</title>
+  <meta name="description" content="Projects by Aryan Shah: ThermalCraft (ANSYS physics simulation), Enterprise RAG Copilot, a YOLO detection console and diabetic retinopathy detection." />
+  <meta name="theme-color" content="#02060d" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Projects · Aryan Shah" />
+  <meta property="og:description" content="Physics simulation, retrieval, object detection and medical imaging, written up in detail." />
+  <meta property="og:image" content="https://aryan-portfolio-rouge-theta.vercel.app/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="module" src="/src/pages/page.js"></script>
+</head>
+<body>
+  <div class="sea" aria-hidden="true"><div class="rays"></div><canvas id="snow"></canvas><div class="grain"></div></div>
+
+  <header class="nav">
+    <a class="mark" href="/" aria-label="Home">AS<sup>/</sup></a>
+    <nav class="links-nav mono" aria-label="Pages">
+      <a href="/about">About</a>
+      <a href="/projects" aria-current="page">Projects</a>
+      <a href="/contact">Contact</a>
+    </nav>
+    <a class="dive-btn mono" href="/" aria-label="Take the dive"><span class="lbl">Take the dive</span> <span class="arrow" aria-hidden="true">↓</span></a>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <p class="mono kicker reveal">// Projects</p>
+      <h1 class="reveal" style="--d:.08s">Things I've <em>built</em>.</h1>
+      <p class="lede reveal" style="--d:.16s">Four projects, each with the problem, what I built and the numbers that came out of it. In the dive, each one lives in its own room of the wreck.</p>
+      <nav class="index mono reveal" style="--d:.24s" aria-label="Projects">
+        <a href="#thermalcraft"><span>01</span>ThermalCraft</a>
+        <a href="#rag"><span>02</span>RAG Copilot</a>
+        <a href="#detection"><span>03</span>Detection Console</a>
+        <a href="#retinopathy"><span>04</span>Retinopathy</a>
+      </nav>
+    </section>
+
+    <!-- 01 -->
+    <article class="project" id="thermalcraft">
+      <aside class="p-meta reveal">
+        <span class="p-num">01</span>
+        <span class="mono room">Boiler room</span>
+        <span class="mono stack-label">Stack</span>
+        <ul class="tags mono"><li>React</li><li>Node.js</li><li>Python</li><li>FastAPI</li><li>ANSYS PyMAPDL</li><li>Three.js</li></ul>
+        <a class="p-link mono" href="/#thermal">Visit its room in the dive ↗</a>
+      </aside>
+      <div class="p-body">
+        <h2 class="reveal">ThermalCraft</h2>
+        <p class="lede reveal">A physics simulation platform for building insulation. Instead of approximating heat flow, it runs <span class="hl">real ANSYS finite-element solves</span>, ranks every design and explains the result in plain language.</p>
+        <div class="metrics reveal">
+          <div class="glass metric"><b data-count="108">108</b><span>design configurations solved and auto-ranked</span></div>
+          <div class="glass metric"><b>&lt;0.1%</b><span>energy-balance error per solve</span></div>
+          <div class="glass metric"><b data-count="53" data-suffix="%">53%</b><span>best efficiency gain over an uninsulated baseline</span></div>
+          <div class="glass metric"><b data-count="6" data-suffix="+">6+</b><span>real-world materials, plus custom input</span></div>
+        </div>
+        <h3 class="reveal"><span class="mono">What I built</span></h3>
+        <ul class="bul reveal">
+          <li>A FastAPI service that drives <b>ANSYS PyMAPDL</b> to run finite-element thermal solves across 108 design configurations, then ranks them automatically.</li>
+          <li>An interactive <b>Three.js</b> visualization layer with live heat-flow rendering, so you watch heat move through the wall instead of reading a table.</li>
+          <li>Real-time weather integration, so simulations run against actual outdoor conditions.</li>
+          <li>AI-generated summaries that turn every result into a short explanation.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="project" id="rag">
+      <aside class="p-meta reveal">
+        <span class="p-num">02</span>
+        <span class="mono room">Captain's library</span>
+        <span class="mono stack-label">Stack</span>
+        <ul class="tags mono"><li>Java</li><li>RMI</li><li>Multithreading</li><li>MySQL</li><li>PostgreSQL</li><li>Vector DB</li><li>React</li><li>Node.js</li></ul>
+        <a class="p-link mono" href="/#rag">Visit its room in the dive ↗</a>
+      </aside>
+      <div class="p-body">
+        <h2 class="reveal">Enterprise Knowledge Base &amp; RAG Copilot</h2>
+        <p class="lede reveal">An enterprise knowledge assistant that answers with <span class="hl">citations to its sources</span>, built on top of a real distributed-systems backbone.</p>
+        <div class="glass reveal">
+          <div class="compare">
+            <p class="mono" style="color:var(--dim)">Top-result relevance (cosine similarity)</p>
+            <div class="bar dim"><span class="mono">TF-IDF baseline</span><span class="track"><i style="--w:51%"></i></span><b>0.13–0.51</b></div>
+            <div class="bar"><span class="mono">Dense embeddings</span><span class="track"><i style="--w:80%"></i></span><b>0.70–0.80</b></div>
+          </div>
+        </div>
+        <h3 class="reveal"><span class="mono">What I built</span></h3>
+        <ul class="bul reveal">
+          <li>Semantic search with <b>LLM-agnostic dense embeddings</b> in place of a baseline TF-IDF retriever, which lifted top-result relevance from about 0.13–0.51 to <b>0.70–0.80</b>.</li>
+          <li>Answers grounded in cited source chunks, with automatic fallback to raw retrieval when no LLM key is configured.</li>
+          <li><b>6 distributed-systems modules</b> wired into the RAG pipeline: RPC/RMI, multithreaded request handling, clock synchronization, leader election, primary-backup replication and load balancing.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 03 -->
+    <article class="project" id="detection">
+      <aside class="p-meta reveal">
+        <span class="p-num">03</span>
+        <span class="mono room">The helm · SP-TBI internship</span>
+        <span class="mono stack-label">Stack</span>
+        <ul class="tags mono"><li>YOLOv8</li><li>YOLOv11</li><li>PyTorch</li><li>Ultralytics</li><li>Google Colab</li><li>React</li></ul>
+        <a class="p-link mono" href="/#yolo">Visit its room in the dive ↗</a>
+      </aside>
+      <div class="p-body">
+        <h2 class="reveal">Detection Console</h2>
+        <p class="lede reveal">An object-detection pipeline built from the ground up during my research internship at SP-TBI, from <span class="hl">choosing the data</span> to a console that draws detections live.</p>
+        <div class="glass reveal">
+          <div class="compare">
+            <p class="mono" style="color:var(--dim)">mAP50 on the held-out set</p>
+            <div class="bar dim"><span class="mono">YOLOv8s</span><span class="track"><i style="--w:82.7%"></i></span><b>82.7%</b></div>
+            <div class="bar"><span class="mono">YOLOv11m</span><span class="track"><i style="--w:85.1%"></i></span><b>85.1%</b></div>
+          </div>
+        </div>
+        <div class="metrics reveal">
+          <div class="glass metric"><b data-count="44000">44,000</b><span>images trained on, end to end</span></div>
+          <div class="glass metric"><b data-count="10" data-suffix="+">10+</b><span>open-source datasets surveyed</span></div>
+          <div class="glass metric"><b>~10,500</b><span>images in the planned training mix</span></div>
+        </div>
+        <h3 class="reveal"><span class="mono">What I built</span></h3>
+        <ul class="bul reveal">
+          <li>A formal <b>dataset strategy document</b> covering class mapping, annotation formats and training composition.</li>
+          <li>The full training pipeline, from label remapping to GPU training on Google Colab, for both <b>YOLOv8s</b> and <b>YOLOv11m</b>.</li>
+          <li>A two-screen <b>React.js</b> detection interface with animated bounding boxes and a live metrics panel.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 04 -->
+    <article class="project" id="retinopathy">
+      <aside class="p-meta reveal">
+        <span class="p-num">04</span>
+        <span class="mono room">The porthole</span>
+        <span class="mono stack-label">Stack</span>
+        <ul class="tags mono"><li>Python</li><li>TensorFlow</li><li>Keras</li><li>OpenCV</li></ul>
+        <a class="p-link mono" href="/#retina">Visit its room in the dive ↗</a>
+      </aside>
+      <div class="p-body">
+        <h2 class="reveal">Diabetic Retinopathy Detection</h2>
+        <p class="lede reveal">A transfer-learning CNN that classifies retinal fundus images as <span class="hl">DR or No DR</span>, tuned to generalize rather than memorize.</p>
+        <div class="metrics reveal">
+          <div class="glass metric"><b data-count="95.67" data-dec="2" data-suffix="%">95.67%</b><span>test accuracy</span></div>
+          <div class="glass metric"><b data-count="0.9873" data-dec="4">0.9873</b><span>ROC AUC</span></div>
+          <div class="glass metric"><b data-count="0.96" data-dec="2">0.96</b><span>macro F1</span></div>
+          <div class="glass metric"><b>2 / 150</b><span>healthy scans misclassified on the test set</span></div>
+        </div>
+        <h3 class="reveal"><span class="mono">What I built</span></h3>
+        <ul class="bul reveal">
+          <li>A transfer-learning CNN trained on <b>2,000 fundus images</b>.</li>
+          <li>Augmentation (flips, rotation, zoom, brightness and contrast) to help the model generalize.</li>
+          <li>A <b>stratified 70/15/15 split</b>, early stopping and learning-rate scheduling, so the test score reflects unseen data.</li>
+        </ul>
+      </div>
+    </article>
+
+    <section class="glass next reveal">
+      <p class="mono kicker">Like what you see?</p>
+      <h2>Let's <em>talk</em>.</h2>
+      <p>I'm open to internships and research roles in ML, systems and full-stack engineering.</p>
+      <div class="actions"><a class="btn" href="/contact">Contact me →</a><a class="btn ghost" href="https://github.com/AryanNShah01" target="_blank" rel="noopener">GitHub ↗</a></div>
+    </section>
+  </main>
+
+  <footer class="mono">
+    <span>© 2026 Aryan Shah · Mumbai</span>
+    <nav aria-label="Footer"><a href="/">The dive</a><a href="/about">About</a><a href="/projects">Projects</a><a href="/contact">Contact</a></nav>
+  </footer>
+</body>
+</html>
