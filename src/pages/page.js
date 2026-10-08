@@ -67,7 +67,7 @@ if (cv && !reduced) {
     w = innerWidth; h = innerHeight;
     cv.width = w * dpr; cv.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(90, (w * h) / 16000));
+    const n = Math.round(Math.min(60, (w * h) / 22000));
     flakes = Array.from({ length: n }, () => ({
       x: Math.random() * w, y: Math.random() * h, r: 0.4 + Math.random() * 1.5,
       vy: 4 + Math.random() * 10, ph: Math.random() * 6.28, a: 0.15 + Math.random() * 0.45,
@@ -77,6 +77,7 @@ if (cv && !reduced) {
   addEventListener('resize', resize);
   let last = performance.now(), lastY = scrollY;
   const frame = (t) => {
+    if (document.hidden) { last = t; requestAnimationFrame(frame); return; }
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     const dy = scrollY - lastY; lastY = scrollY;
     ctx.clearRect(0, 0, w, h);

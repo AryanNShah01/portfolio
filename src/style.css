@@ -118,7 +118,7 @@ em { font-style: italic; color: var(--cyan); }
 /* quick-read links to the plain pages, for visitors who'd rather skim than dive */
 .hero .quick { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; }
 .hero .quick span { color: var(--dim); margin-right: 4px; }
-.hero .quick a { color: var(--ink); text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(4,16,24,.45); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: border-color .25s, background .25s, color .25s; }
+.hero .quick a { color: var(--ink); text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(4,16,24,.6); transition: border-color .25s, background .25s, color .25s; }
 .hero .quick a:hover, .hero .quick a:focus-visible { border-color: var(--cyan); color: var(--cyan); background: rgba(143,227,240,.1); outline: none; }
 .quick-more { color: var(--cyan); text-decoration: none; justify-self: start; }
 .quick-more:hover, .quick-more:focus-visible { text-decoration: underline; outline: none; }
@@ -140,7 +140,7 @@ em { font-style: italic; color: var(--cyan); }
 .panel h2 { font-weight: 400; font-size: clamp(38px, 4vw, 56px); line-height: 1; }
 .panel h3 { font-weight: 400; font-size: clamp(36px, 3.6vw, 52px); line-height: 1; }
 .panel p { font-size: 18px; line-height: 1.38; color: rgba(233,244,247,.82); }
-.panel p b { font-weight: 400; color: var(--ink); background: linear-gradient(transparent 62%, rgba(143,227,240,.22) 62%); }
+.panel p b { font-weight: 400; color: #fff; text-decoration: underline 1px rgba(143,227,240,.6); text-underline-offset: .3em; text-decoration-skip-ink: auto; }
 .panel .tip { font-size: 11px; color: var(--amber); display: flex; align-items: center; gap: 8px; }
 .panel .tip::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 0 rgba(255,176,84,.6); animation: pulse 1.8s infinite; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255,176,84,0); } 100% { box-shadow: 0 0 0 0 rgba(255,176,84,0); } }
