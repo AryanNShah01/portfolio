@@ -27,6 +27,11 @@
   <link rel="preload" href="/models/wreck.glb" as="fetch" crossorigin="anonymous" />
   <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin="anonymous" />
   <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" crossorigin="anonymous" />
+  <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Load the quick-read pages ahead of time when a link is hovered, so the switch is instant -->
+  <script type="speculationrules">{"prerender":[{"where":{"href_matches":["/about","/projects","/contact"]},"eagerness":"moderate"}]}</script>
   <!-- Critical styles: paint the dark loader on the very first frame, before the JS-loaded stylesheet arrives. -->
   <style>
     html, body { margin: 0; background: #02060d; color: #e9f4f7; }
@@ -54,11 +59,10 @@
 
   <header class="nav">
     <a class="mark" href="#" data-go="hero" aria-label="Back to surface">AS<sup>/</sup></a>
-    <nav class="links-nav mono" aria-label="Sections">
-      <a href="#" data-go="about">About</a>
-      <a href="#" data-go="wreck">The Wreck</a>
-      <a href="#" data-go="thermal">Work</a>
-      <a href="#" data-go="contact">Contact</a>
+    <nav class="links-nav mono" aria-label="Pages">
+      <a href="/about">About</a>
+      <a href="/projects">Projects</a>
+      <a href="/contact">Contact</a>
     </nav>
     <div class="nav-right">
       <div class="pearls mono" title="Find the 5 pearls hidden on the dive" aria-label="Pearls found: 0 of 5"><i></i><i></i><i></i><i></i><i></i></div>
@@ -95,12 +99,6 @@
     <h1><span class="line"><span>Aryan</span></span><span class="line"><span><em>Shah</em></span></span></h1>
     <p class="lede">I build intelligent systems: detection models, physics simulations, retrieval copilots, and the interfaces that make them feel alive.</p>
     <p class="mono dive">Scroll to dive <span class="arrow">↓</span> &nbsp;·&nbsp; 5 pearls are hidden below</p>
-    <nav class="quick mono" aria-label="Quick read">
-      <span>Short on time? Quick read</span>
-      <a href="/about">About &amp; education</a>
-      <a href="/projects">Projects</a>
-      <a href="/contact">Contact</a>
-    </nav>
   </section>
 
   <section class="card panel right" data-shot="about">

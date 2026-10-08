@@ -1,6 +1,7 @@
-@import '@fontsource/instrument-serif/400.css';
-@import '@fontsource/instrument-serif/400-italic.css';
-@import '@fontsource/jetbrains-mono/400.css';
+@import './fonts.css';
+
+/* crossfade between the dive and the quick-read pages instead of a hard reload */
+@view-transition { navigation: auto; }
 
 :root {
   --ink: #e9f4f7;
@@ -115,11 +116,7 @@ em { font-style: italic; color: var(--cyan); }
 .dive { color: var(--dim); }
 .dive .arrow { display: inline-block; animation: bob 1.8s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(5px); } }
-/* quick-read links to the plain pages, for visitors who'd rather skim than dive */
-.hero .quick { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 6px; }
-.hero .quick span { color: var(--dim); margin-right: 4px; }
-.hero .quick a { color: var(--ink); text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(4,16,24,.6); transition: border-color .25s, background .25s, color .25s; }
-.hero .quick a:hover, .hero .quick a:focus-visible { border-color: var(--cyan); color: var(--cyan); background: rgba(143,227,240,.1); outline: none; }
+/* link from the chest card to the full write-ups */
 .quick-more { color: var(--cyan); text-decoration: none; justify-self: start; }
 .quick-more:hover, .quick-more:focus-visible { text-decoration: underline; outline: none; }
 
@@ -177,7 +174,6 @@ body.rising .card:not(.hero), body.rising #hint { opacity: 0 !important; pointer
   .nav { grid-template-columns: auto 1fr auto; gap: 10px; padding: 14px 16px; }
   .links-nav { justify-self: center; gap: 0; padding: 3px; }
   .links-nav a { padding: 7px 8px; font-size: 10px; letter-spacing: .04em; }
-  .links-nav a[data-go='about'] { display: none; }
   .pearls { padding: 8px; gap: 4px; }
   .pearls i { width: 7px; height: 7px; }
   .nav-right { gap: 6px; }
@@ -196,9 +192,6 @@ body.rising .card:not(.hero), body.rising #hint { opacity: 0 !important; pointer
   .title { top: 20%; }
   .panel p { font-size: 15px; line-height: 1.32; }
   #hint { bottom: auto; top: 70px; }
-  .hero .quick { gap: 6px; }
-  .hero .quick span { flex-basis: 100%; text-align: center; margin: 0 0 2px; }
-  .hero .quick a { padding: 7px 11px; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .dive .arrow, .panel .tip::before { animation: none; }

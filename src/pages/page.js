@@ -1,4 +1,4 @@
-import './page.css';
+// Styles are linked in each page's <head> so they block first paint (no flash of bare HTML).
 
 const $$ = (s) => [...document.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
