@@ -187,12 +187,12 @@
         <a class="p-link mono" href="https://kachuful-eosin.vercel.app" target="_blank" rel="noopener">Play it live ↗</a>
       </aside>
       <div class="p-body">
-        <h2 class="reveal">Kachuful + Poker</h2>
-        <p class="lede reveal">Real-time multiplayer card games for 2 to 8 players: Kachuful (Judgement) and Texas Hold'em, with private rooms, chat and reactions. <span class="hl">Zero dependencies</span>: a static site plus a few serverless functions.</p>
+        <h2 class="reveal">Kachuful</h2>
+        <p class="lede reveal">A real-time multiplayer trick-taking card game (also known as Judgement) for 2 to 8 players, with private rooms, chat and reactions. <span class="hl">Zero dependencies</span>: a static site plus a few serverless functions.</p>
         <div class="metrics reveal">
           <div class="glass metric"><b>2–8</b><span>players per table, on phones and desktops</span></div>
           <div class="glass metric"><b data-count="252">252</b><span>random full games simulated on every test run to check the rules</span></div>
-          <div class="glass metric"><b data-count="189">189</b><span>random poker tournaments checked for chip conservation and side pots</span></div>
+          <div class="glass metric"><b>~1s</b><span>polling, with unchanged polls returning a tiny response</span></div>
           <div class="glass metric"><b>0</b><span>dependencies</span></div>
         </div>
         <h3 class="reveal"><span class="mono">What I built</span></h3>
@@ -200,7 +200,7 @@
           <li><b>Server-authoritative state on stateless functions</b>: every move runs under a per-room Redis lock, so parallel requests from different serverless instances never overwrite each other.</li>
           <li>Per-player views, so the server only ever sends you your own cards.</li>
           <li>Cheap polling instead of WebSockets (which Vercel functions can't hold): unchanged polls return a tiny response.</li>
-          <li>Pure rules engines for both games, including poker side pots, split pots and rising blinds, tested by simulation and an 8-player end-to-end game over HTTP.</li>
+          <li>A pure rules engine (bidding, rotating trump, the dealer's hook rule) tested by simulation and an 8-player end-to-end game over HTTP. A second mode adds tournament Hold'em with play chips.</li>
         </ul>
       </div>
     </article>
