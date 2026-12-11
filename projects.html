@@ -47,12 +47,13 @@
     <section class="page-hero">
       <p class="mono kicker reveal">// Projects</p>
       <h1 class="reveal" style="--d:.08s">Things I've <em>built</em>.</h1>
-      <p class="lede reveal" style="--d:.16s">Four projects, each with the problem, what I built and the numbers that came out of it. In the dive, each one lives in its own room of the wreck.</p>
+      <p class="lede reveal" style="--d:.16s">Five projects, each with the problem, what I built and the numbers that came out of it. In the dive, the first four each live in their own room of the wreck.</p>
       <nav class="index mono reveal" style="--d:.24s" aria-label="Projects">
         <a href="#thermalcraft"><span>01</span>ThermalCraft</a>
         <a href="#rag"><span>02</span>RAG Copilot</a>
         <a href="#detection"><span>03</span>Detection Console</a>
         <a href="#retinopathy"><span>04</span>Retinopathy</a>
+        <a href="#kachuful"><span>05</span>Kachuful</a>
       </nav>
     </section>
 
@@ -63,23 +64,24 @@
         <span class="mono room">Boiler room</span>
         <span class="mono stack-label">Stack</span>
         <ul class="tags mono"><li>React</li><li>Node.js</li><li>Python</li><li>FastAPI</li><li>ANSYS PyMAPDL</li><li>Three.js</li></ul>
+        <a class="p-link mono" href="https://github.com/AryanNShah01/thermalcraft" target="_blank" rel="noopener">Code on GitHub ↗</a>
         <a class="p-link mono" href="/#thermal">Visit its room in the dive ↗</a>
       </aside>
       <div class="p-body">
         <h2 class="reveal">ThermalCraft</h2>
-        <p class="lede reveal">A physics simulation platform for building insulation. Instead of approximating heat flow, it runs <span class="hl">real ANSYS finite-element solves</span>, ranks every design and explains the result in plain language.</p>
+        <p class="lede reveal">A design studio for passive-solar shelters in high-altitude regions like Ladakh, built for Smart India Hackathon 2026. Every design you run gets a <span class="hl">real ANSYS finite-element thermal solve</span>, and the result is explained in plain language.</p>
         <div class="metrics reveal">
-          <div class="glass metric"><b data-count="108">108</b><span>design configurations solved and auto-ranked</span></div>
-          <div class="glass metric"><b>&lt;0.1%</b><span>energy-balance error per solve</span></div>
-          <div class="glass metric"><b data-count="53" data-suffix="%">53%</b><span>best efficiency gain over an uninsulated baseline</span></div>
-          <div class="glass metric"><b data-count="6" data-suffix="+">6+</b><span>real-world materials, plus custom input</span></div>
+          <div class="glass metric"><b>3D FEA</b><span>steady-state ANSYS solve of the shelter envelope for each design</span></div>
+          <div class="glass metric"><b data-count="108">108</b><span>shape, orientation and material combinations ranked by a fast estimator</span></div>
+          <div class="glass metric"><b data-count="6">6</b><span>material presets, stackable into composite walls, plus custom input</span></div>
+          <div class="glass metric"><b>Live</b><span>and historical weather for the chosen site</span></div>
         </div>
         <h3 class="reveal"><span class="mono">What I built</span></h3>
         <ul class="bul reveal">
-          <li>A FastAPI service that drives <b>ANSYS PyMAPDL</b> to run finite-element thermal solves across 108 design configurations, then ranks them automatically.</li>
-          <li>An interactive <b>Three.js</b> visualization layer with live heat-flow rendering, so you watch heat move through the wall instead of reading a table.</li>
-          <li>Real-time weather integration, so simulations run against actual outdoor conditions.</li>
-          <li>AI-generated summaries that turn every result into a short explanation.</li>
+          <li>Rewrote the <b>ANSYS PyMAPDL</b> engine's room-air heat balance, solar geometry and energy-balance check, so every solve is checked for heat in equals heat out.</li>
+          <li>The React dashboard and <b>Three.js</b> shelter models, with a heat-flow view, so you watch heat leave the shelter instead of reading a table.</li>
+          <li>Live and historical weather from Open-Meteo, so simulations run against real outdoor conditions.</li>
+          <li>Gemini-written summaries with ranked suggestions, falling back to a rule-based summary, and a fast estimator that keeps the app usable when ANSYS isn't available.</li>
         </ul>
       </div>
     </article>
@@ -90,24 +92,26 @@
         <span class="p-num">02</span>
         <span class="mono room">Captain's library</span>
         <span class="mono stack-label">Stack</span>
-        <ul class="tags mono"><li>Java</li><li>RMI</li><li>Multithreading</li><li>MySQL</li><li>PostgreSQL</li><li>Vector DB</li><li>React</li><li>Node.js</li></ul>
+        <ul class="tags mono"><li>Python</li><li>FastAPI</li><li>SQLite</li><li>React</li><li>TypeScript</li><li>Gemini</li></ul>
+        <a class="p-link mono" href="https://github.com/AryanNShah01/enterprise-rag-copilot" target="_blank" rel="noopener">Code on GitHub ↗</a>
         <a class="p-link mono" href="/#rag">Visit its room in the dive ↗</a>
       </aside>
       <div class="p-body">
         <h2 class="reveal">Enterprise Knowledge Base &amp; RAG Copilot</h2>
-        <p class="lede reveal">An enterprise knowledge assistant that answers with <span class="hl">citations to its sources</span>, built on top of a real distributed-systems backbone.</p>
+        <p class="lede reveal">An enterprise knowledge assistant that answers with <span class="hl">citations to its sources</span> and only ever retrieves documents the asking user is allowed to see.</p>
         <div class="glass reveal">
           <div class="compare">
-            <p class="mono" style="color:var(--dim)">Top-result relevance (cosine similarity)</p>
-            <div class="bar dim"><span class="mono">TF-IDF baseline</span><span class="track"><i style="--w:51%"></i></span><b>0.13–0.51</b></div>
-            <div class="bar"><span class="mono">Dense embeddings</span><span class="track"><i style="--w:80%"></i></span><b>0.70–0.80</b></div>
+            <p class="mono" style="color:var(--dim)">Right source ranked first (hit@1), 45 labelled questions</p>
+            <div class="bar dim"><span class="mono">Embedding score only</span><span class="track"><i style="--w:80%"></i></span><b>80%</b></div>
+            <div class="bar"><span class="mono">Blended ranking</span><span class="track"><i style="--w:91%"></i></span><b>91–94%</b></div>
+            <p class="mono" style="color:var(--dim)">Permission leaks across every test question: <b>0</b></p>
           </div>
         </div>
         <h3 class="reveal"><span class="mono">What I built</span></h3>
         <ul class="bul reveal">
-          <li>Semantic search with <b>LLM-agnostic dense embeddings</b> in place of a baseline TF-IDF retriever, which lifted top-result relevance from about 0.13–0.51 to <b>0.70–0.80</b>.</li>
-          <li>Answers grounded in cited source chunks, with automatic fallback to raw retrieval when no LLM key is configured.</li>
-          <li><b>6 distributed-systems modules</b> wired into the RAG pipeline: RPC/RMI, multithreaded request handling, clock synchronization, leader election, primary-backup replication and load balancing.</li>
+          <li><b>Permission-aware retrieval</b>: documents are filtered by the user's groups before ranking, which blends an embedding score with term coverage. Measured with hit@k, MRR and an ablation of the weights.</li>
+          <li>Answers grounded in cited source chunks; any sentence a citation doesn't support is flagged, and an extractive fallback answers when no LLM key is configured.</li>
+          <li>Guardrails and auth: PII redaction, a prompt-injection guard, JWT sessions, login lockout, and <b>32 automated tests</b> in CI.</li>
         </ul>
       </div>
     </article>
@@ -118,7 +122,7 @@
         <span class="p-num">03</span>
         <span class="mono room">The helm · SP-TBI internship</span>
         <span class="mono stack-label">Stack</span>
-        <ul class="tags mono"><li>YOLOv8</li><li>YOLOv11</li><li>PyTorch</li><li>Ultralytics</li><li>Google Colab</li><li>React</li></ul>
+        <ul class="tags mono"><li>YOLOv8</li><li>YOLO11</li><li>PyTorch</li><li>Ultralytics</li><li>Google Colab</li><li>React</li></ul>
         <a class="p-link mono" href="/#yolo">Visit its room in the dive ↗</a>
       </aside>
       <div class="p-body">
@@ -128,7 +132,7 @@
           <div class="compare">
             <p class="mono" style="color:var(--dim)">mAP50 on the held-out set</p>
             <div class="bar dim"><span class="mono">YOLOv8s</span><span class="track"><i style="--w:82.7%"></i></span><b>82.7%</b></div>
-            <div class="bar"><span class="mono">YOLOv11m</span><span class="track"><i style="--w:85.1%"></i></span><b>85.1%</b></div>
+            <div class="bar"><span class="mono">YOLO11m</span><span class="track"><i style="--w:85.1%"></i></span><b>85.1%</b></div>
           </div>
         </div>
         <div class="metrics reveal">
@@ -139,7 +143,7 @@
         <h3 class="reveal"><span class="mono">What I built</span></h3>
         <ul class="bul reveal">
           <li>A formal <b>dataset strategy document</b> covering class mapping, annotation formats and training composition.</li>
-          <li>The full training pipeline, from label remapping to GPU training on Google Colab, for both <b>YOLOv8s</b> and <b>YOLOv11m</b>.</li>
+          <li>The full training pipeline, from label remapping to GPU training on Google Colab, for both <b>YOLOv8s</b> and <b>YOLO11m</b>.</li>
           <li>A two-screen <b>React.js</b> detection interface with animated bounding boxes and a live metrics panel.</li>
         </ul>
       </div>
@@ -168,6 +172,35 @@
           <li>A transfer-learning CNN trained on <b>2,000 fundus images</b>.</li>
           <li>Augmentation (flips, rotation, zoom, brightness and contrast) to help the model generalize.</li>
           <li>A <b>stratified 70/15/15 split</b>, early stopping and learning-rate scheduling, so the test score reflects unseen data.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- 05 -->
+    <article class="project" id="kachuful">
+      <aside class="p-meta reveal">
+        <span class="p-num">05</span>
+        <span class="mono room">Above deck · side project</span>
+        <span class="mono stack-label">Stack</span>
+        <ul class="tags mono"><li>Node.js</li><li>JavaScript</li><li>Vercel</li><li>Upstash Redis</li></ul>
+        <a class="p-link mono" href="https://github.com/AryanNShah01/Kachuful" target="_blank" rel="noopener">Code on GitHub ↗</a>
+        <a class="p-link mono" href="https://kachuful-eosin.vercel.app" target="_blank" rel="noopener">Play it live ↗</a>
+      </aside>
+      <div class="p-body">
+        <h2 class="reveal">Kachuful + Poker</h2>
+        <p class="lede reveal">Real-time multiplayer card games for 2 to 8 players: Kachuful (Judgement) and Texas Hold'em, with private rooms, chat and reactions. <span class="hl">Zero dependencies</span>: a static site plus a few serverless functions.</p>
+        <div class="metrics reveal">
+          <div class="glass metric"><b>2–8</b><span>players per table, on phones and desktops</span></div>
+          <div class="glass metric"><b data-count="252">252</b><span>random full games simulated on every test run to check the rules</span></div>
+          <div class="glass metric"><b data-count="189">189</b><span>random poker tournaments checked for chip conservation and side pots</span></div>
+          <div class="glass metric"><b>0</b><span>dependencies</span></div>
+        </div>
+        <h3 class="reveal"><span class="mono">What I built</span></h3>
+        <ul class="bul reveal">
+          <li><b>Server-authoritative state on stateless functions</b>: every move runs under a per-room Redis lock, so parallel requests from different serverless instances never overwrite each other.</li>
+          <li>Per-player views, so the server only ever sends you your own cards.</li>
+          <li>Cheap polling instead of WebSockets (which Vercel functions can't hold): unchanged polls return a tiny response.</li>
+          <li>Pure rules engines for both games, including poker side pots, split pots and rising blinds, tested by simulation and an 8-player end-to-end game over HTTP.</li>
         </ul>
       </div>
     </article>

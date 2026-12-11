@@ -234,7 +234,7 @@ const gainObj = { v: 0 };
 function onAction(name, r) {
   if (name === 'boiler') {
     amb.fire();
-    gsap.to(gainObj, { v: r === 'fire' ? 53 : 0, duration: 2.4, ease: 'power2.out', onUpdate: () => { live('gain').textContent = gainObj.v > 0.5 ? `${gainObj.v.toFixed(0)}%` : '—'; } });
+    gsap.to(gainObj, { v: r === 'fire' ? 100 : 0, duration: 2.4, ease: 'power2.out', onUpdate: () => { live('gain').textContent = gainObj.v > 0.5 ? `${gainObj.v.toFixed(0)}%` : '—'; } });
   } else if (name === 'chest') {
     amb.chest();
     cards.contact.classList.toggle('opened', r === 'open');
@@ -323,7 +323,7 @@ pearls.onCollect = (it, n, total) => {
   }
 };
 
-const queries = ['heat-flow in composite walls', 'leader election timeout', 'replica failover policy', 'citation for clause 4.2', 'load balancer weights'];
+const queries = ['how many sick days do I get?', 'is there a joining bonus?', 'parental leave policy', 'citation for clause 4.2', 'expense approval limit'];
 let lastQueryAt = 0;
 
 // ---------- Adaptive quality ----------
@@ -411,7 +411,7 @@ function tick(now) {
     lastQueryAt = now;
     const qi = Math.abs(Math.floor(hover.point.x * 3 + hover.point.y * 5)) % queries.length;
     live('query').textContent = queries[qi];
-    live('match').textContent = `${(0.7 + Math.random() * 0.1).toFixed(2)} · chunk #${100 + Math.floor(Math.random() * 400)}`;
+    live('match').textContent = `cited · chunk #${100 + Math.floor(Math.random() * 400)}`;
   }
 
   wreck.update(dt, hover);
