@@ -4,3 +4,5 @@ dist/
 blender/shot.png
 __pycache__/
 *.blend1
+.claude/
+.DS_Store
