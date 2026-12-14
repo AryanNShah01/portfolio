@@ -59,7 +59,7 @@ const shots = [
   { id: 'thermal', label: 'Boiler room', pos: B(3.4, 3.3, -0.2), look: B(1.6, -1.6, -1.5), hold: 1.2, travel: 1.2, via: [B(-2.9, 1.0, -1.2), B(-5.6, 0, -1.1)], fov: 62 },
   { id: 'rag', label: 'Library', pos: B(-7.9, 1.2, -0.8), look: B(-10.4, -3.0, -1.2), hold: 1.2, travel: 1.1, via: [B(-8.0, 0.2, -0.3), B(-8.6, 0.6, 1.5), B(-10.5, 2.6, 2.2)], fov: 62 },
   { id: 'yolo', label: 'Helm', pos: B(-12.2, 3.6, 2.0), look: B(-12.3, -0.4, 1.0), hold: 1.2, travel: 1.7, via: [B(-9, 3.5, 4.8), B(0, 5, 6), B(5.6, 2.2, 2.2)], lookVia: B(2, 0, -1), fov: 60 },
-  { id: 'retina', label: 'Porthole', pos: B(5.5, 1.4, -0.7), look: B(8.5, 0.6, -1.0), hold: 1.1, travel: 0.8, fov: 60 },
+  { id: 'spendguard', label: 'Porthole', pos: B(5.5, 1.4, -0.7), look: B(8.5, 0.6, -1.0), hold: 1.1, travel: 0.8, fov: 60 },
   { id: 'contact', label: 'The chest', pos: B(8.1, 0.95, -0.55), look: B(6.6, -1.6, -2.2), hold: 1.5, fov: 60 },
 ];
 // Portrait phones see a much narrower slice of each scene (and the card covers the lower half),
@@ -69,7 +69,7 @@ const portraitFraming = {
   wreck: { pos: B(23, 28, 13), look: B(0, 0, 1.0) },
   thermal: { pos: B(2.4, 3.4, -0.1), look: B(1.9, -0.2, -2.75) },
   yolo: { pos: B(-11.4, 4.8, 2.5), look: B(-13.3, 0.25, 0.9) },
-  retina: { pos: B(4.6, 1.6, 0.6), look: B(8.3, 0.95, -1.0) },
+  spendguard: { pos: B(4.6, 1.6, 0.6), look: B(8.3, 0.95, -1.0) },
   contact: { look: B(7.0, -1.2, -3.0) },
 };
 shots.forEach((s) => { s.base = { pos: s.pos, look: s.look }; });
@@ -221,7 +221,7 @@ const labels = {
   boiler: () => (wreck.heatTarget > 0.5 ? 'Bank the fire' : 'Fire up the boiler'),
   books: () => 'Searching the shelves',
   wheel: () => 'Drag to turn the wheel',
-  iris: () => 'Scan the porthole',
+  iris: () => 'Check a payment',
   chest: () => (wreck.chestTarget > 0.5 ? 'Close the chest' : 'Open the chest'),
   jelly: () => 'Tap to make it flare',
   angler: () => (angler.found ? 'Old friend' : 'Something is watching…'),
@@ -231,6 +231,13 @@ const labels = {
 // Live readouts
 const live = (k) => document.querySelector(`[data-live="${k}"]`);
 const gainObj = { v: 0 };
+// Three payments from SpendGuard's demo, with the answers its rules give.
+const payments = [
+  ['₹1,240 · trusted shop', 'approved', true],
+  ['₹9,000 · AI assistant', 'declined · over limit', false],
+  ['₹2,799 · unknown shop', 'asks the owner', false],
+];
+let paymentAt = 0, checking = 0;
 function onAction(name, r) {
   if (name === 'boiler') {
     amb.fire();
@@ -240,8 +247,12 @@ function onAction(name, r) {
     cards.contact.classList.toggle('opened', r === 'open');
   } else if (name === 'iris') {
     amb.scan();
-    live('scan').textContent = 'scanning…';
-    setTimeout(() => { live('scan').textContent = 'No DR · p=0.987'; }, 1900);
+    const [payment, decision, allowed] = payments[paymentAt++ % payments.length];
+    wreck.mats.iris.uniforms.uResult.value = allowed ? 0 : 1; // the ring turns amber unless the payment goes straight through
+    live('payment').textContent = payment;
+    live('decision').textContent = 'checking…';
+    clearTimeout(checking);
+    checking = setTimeout(() => { live('decision').textContent = decision; }, 1900);
   } else if (name === 'wheel') {
     amb.creak();
   }
